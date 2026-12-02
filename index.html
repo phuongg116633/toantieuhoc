@@ -516,6 +516,14 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 .pad .del{font-size:18px;color:var(--bad)}
 .pad .nav{font-size:18px;color:var(--brand)}
 @media (max-height:700px){.pad button{height:42px;font-size:21px}}
+/* ---- Nút Zalo hỗ trợ ---- */
+.zfab{position:absolute;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(74px + env(safe-area-inset-bottom,0px));z-index:12;width:56px;height:56px;border-radius:50%;background:#0068ff;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-decoration:none;box-shadow:0 6px 16px -6px rgba(0,60,160,.6);border:3px solid var(--card);animation:zpop .5s .6s both cubic-bezier(.2,1.5,.4,1)}
+.zfab span{font:800 15px/1 var(--f-ui)}
+.zfab small{font:700 9px/1.2 var(--f-body);opacity:.9}
+.zfab:active{transform:scale(.94)}
+@keyframes zpop{from{transform:scale(0)}}
+.zbtn{display:flex;align-items:center;justify-content:center;gap:10px;border-radius:999px;padding:11px 16px;background:#0068ff;color:#fff;font:800 17px var(--f-ui);text-decoration:none}
+.zbtn .zi{background:#fff;color:#0068ff;border-radius:999px;padding:2px 9px;font:800 13px var(--f-ui)}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -1308,15 +1316,16 @@ function vParent(){
      <button class="btn" data-act="saveSettings">Lưu cài đặt</button></div>
     ${S.resetAsk?`<div class="confirm">Xoá hết sao, tiến độ, bạn cú và sticker?<div class="row2"><button class="btn sec2" data-act="resetNo">Không xoá</button><button class="btn red" data-act="resetYes">Xoá hết</button></div></div>`:`<button class="btn sec2" data-act="resetAsk">Xoá dữ liệu học tập</button>`}`;
   }else{
-    body=`<div class="card"><h3>Về ứng dụng</h3><p class="sub" style="font-size:14px">Nội dung bám theo SGK Toán 1–5 bộ <b>Kết nối tri thức với cuộc sống</b>, bộ sách dùng thống nhất toàn quốc từ năm học 2026–2027 (Quyết định 3588/QĐ-BGDĐT), theo chương trình GDPT 2018. Tiến độ học lưu trên trình duyệt của máy này.</p></div>`;
+    body=`<div class="card" style="display:flex;flex-direction:column;gap:10px"><h3>Hỗ trợ qua Zalo</h3><p class="sub" style="font-size:15px">Cần hỏi cách dùng, góp ý bài học hoặc báo lỗi, ba mẹ nhắn Zalo cho chúng mình.</p><a class="zbtn" href="https://zalo.me/84399703103" target="_blank" rel="noopener"><span class="zi">Zalo</span>Nhắn Zalo hỗ trợ</a></div>
+    <div class="card"><h3>Về ứng dụng</h3><p class="sub" style="font-size:14px">Nội dung bám theo SGK Toán 1–5 bộ <b>Kết nối tri thức với cuộc sống</b>, bộ sách dùng thống nhất toàn quốc từ năm học 2026–2027 (Quyết định 3588/QĐ-BGDĐT), theo chương trình GDPT 2018. Tiến độ học lưu trên trình duyệt của máy này.</p></div>`;
   }
   return vTop()+`<div class="main"><h1 class="ptitle">Phụ huynh<small>${esc(data.name)} · Lớp ${data.grade}</small></h1>
-  <div class="seg" role="tablist">${[['prog','Tiến độ'],['set','Cài đặt'],['help','Giới thiệu']].map(([k,l])=>`<button class="${S.ptab===k?'on':''}" data-act="ptab" data-arg="${k}" role="tab" aria-selected="${S.ptab===k}">${l}</button>`).join('')}</div>${body}</div>`;
+  <div class="seg" role="tablist">${[['prog','Tiến độ'],['set','Cài đặt'],['help','Hỗ trợ']].map(([k,l])=>`<button class="${S.ptab===k?'on':''}" data-act="ptab" data-arg="${k}" role="tab" aria-selected="${S.ptab===k}">${l}</button>`).join('')}</div>${body}</div>`;
 }
 function vTabs(){
   const T=[['hoc','Học',I.book],['arena','Đấu trường',I.sword],['sticker','Sticker',I.owl],['parent','Phụ huynh',I.user]];
   const body=S.tab==='hoc'?vHoc():S.tab==='arena'?vArena():S.tab==='sticker'?vSticker():vParent();
-  return body+`<nav class="tabs" aria-label="Điều hướng chính">${T.map(([k,l,ic])=>`<button class="tab ${S.tab===k?'on':''}" data-act="tab" data-arg="${k}" ${S.tab===k?'aria-current="page"':''}><span class="tw">${ic}</span>${l}</button>`).join('')}</nav>`;
+  return body+(S.tab==='hoc'?`<a class="zfab" href="https://zalo.me/84399703103" target="_blank" rel="noopener" aria-label="Nhắn Zalo hỗ trợ"><span>Zalo</span><small>Hỗ trợ</small></a>`:'')+`<nav class="tabs" aria-label="Điều hướng chính">${T.map(([k,l,ic])=>`<button class="tab ${S.tab===k?'on':''}" data-act="tab" data-arg="${k}" ${S.tab===k?'aria-current="page"':''}><span class="tw">${ic}</span>${l}</button>`).join('')}</nav>`;
 }
 
 /* ===================== BÀI HỌC & LÀM BÀI ===================== */
