@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="description" content="Luyện Toán lớp 1–5 theo SGK Kết nối tri thức, bộ sách dùng thống nhất toàn quốc">
 <meta name="theme-color" content="#fbf7ef">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
@@ -524,6 +524,10 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 @keyframes zpop{from{transform:scale(0)}}
 .zbtn{display:flex;align-items:center;justify-content:center;gap:10px;border-radius:999px;padding:11px 16px;background:#0068ff;color:#fff;font:800 17px var(--f-ui);text-decoration:none}
 .zbtn .zi{background:#fff;color:#0068ff;border-radius:999px;padding:2px 9px;font:800 13px var(--f-ui)}
+/* ---- Khoá phóng to, thu nhỏ ---- */
+html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.kbd{display:none;margin-left:10px;font:700 11px var(--f-body);background:rgba(255,255,255,.22);border-radius:6px;padding:2px 7px;vertical-align:2px}
+@media (hover:hover) and (pointer:fine){.kbd{display:inline-block}}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -1358,7 +1362,7 @@ function vFill(q,fv){
   const steps=F.S.map((st,si)=>`<div class="step"><div class="lg">${fr(st.lg)}</div><div class="calc">${st.t.map((x,ti)=>ti%2?`<button class="opb ${m['o'+si+'-'+ti]||''}" data-act="op" id="o${si}-${ti}" data-op="${fv?esc(fv.v['o'+si+'-'+ti]||''):''}" aria-label="Chọn phép tính" ${dis}>${fv?(fv.v['o'+si+'-'+ti]||'?'):'?'}</button>`:`<input class="nb ${m['n'+si+'-'+ti]||''}" id="n${si}-${ti}" style="${fw(x)}" inputmode="decimal" autocomplete="off" aria-label="Số thứ ${ti/2+1} của phép tính" value="${val('n'+si+'-'+ti)}" ${dis}>`).join('')}<span>=</span><input class="nb ${m['r'+si]||''}" id="r${si}" style="${fw(st.r)}" inputmode="decimal" autocomplete="off" aria-label="Kết quả" value="${val('r'+si)}" ${dis}><span class="u">(${st.u})</span></div></div>`).join('');
   return `<div class="sol${fv&&!fv.ok&&S.quiz.fxNow?' fxbad':''}"><div class="solh">Bài giải</div>${steps}<div class="step"><div class="calc"><span>Đáp số:</span><input class="nb ${m.ans||''}" id="fans" style="${fw(F.ans)}" inputmode="decimal" autocomplete="off" aria-label="Đáp số" value="${val('fans')}" ${dis}><select class="usel ${m.unit||''}" id="funit" aria-label="Đơn vị" ${dis}><option value="">đơn vị…</option>${F.us.map(u=>`<option ${fv&&fv.v.funit===u?'selected':''}>${u}</option>`).join('')}</select></div></div></div>`;
 }
-const fbSheet=(ok,title,body,next)=>`<div class="fbs ${ok?'ok':'bad'}" id="fbs" role="status"><div class="fbh"><span class="fbi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">${ok?'<path d="M5 12.5l4.5 4.5L19 7.5"/>':'<path d="M7 7l10 10M17 7L7 17"/>'}</svg></span><b>${title}</b><span class="owl" aria-hidden="true">${mascot({stage:Math.max(2,data.stage),wear:{}})}</span><button class="mini" data-act="fbToggle" id="fbt">Thu gọn</button></div><div class="fbb">${body}</div><button class="btn" data-act="next" id="nextBtn">${next}</button></div>`;
+const fbSheet=(ok,title,body,next)=>`<div class="fbs ${ok?'ok':'bad'}" id="fbs" role="status"><div class="fbh"><span class="fbi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">${ok?'<path d="M5 12.5l4.5 4.5L19 7.5"/>':'<path d="M7 7l10 10M17 7L7 17"/>'}</svg></span><b>${title}</b><span class="owl" aria-hidden="true">${mascot({stage:Math.max(2,data.stage),wear:{}})}</span><button class="mini" data-act="fbToggle" id="fbt">Thu gọn</button></div><div class="fbb">${body}</div><button class="btn" data-act="next" id="nextBtn">${next}<span class="kbd">Phím cách</span></button></div>`;
 function vQuiz(){
   const Z=S.quiz,q=Z.qs[Z.i];
   const long=q.o.some(o=>String(o).replace(/<[^>]+>/g,'').length>13);
@@ -1377,14 +1381,14 @@ function vQuiz(){
   if(Z.kind==='blitz'){
     return wrap(head(`<div class="ttl">Thử thách 60 giây</div>`,`<span class="meta">✓ ${Z.score}</span><span class="tmr ${Z.left<=10?'low':''}" id="tmr">${Z.left}s</span>`)+`<div class="main">${card()}<div class="opts${long?' one':''}" id="bopts">${q.o.map((o,k)=>`<button class="opt" data-act="bAns" data-arg="${k}">${fr(o)}</button>`).join('')}</div></div><div class="foot"></div>`);
   }
-  const prog=done=>head(`<div class="prog"><i style="width:${(Z.i+(done?1:0))/Z.qs.length*100}%"></i></div>`,`<span class="meta">${Z.i+1}/${Z.qs.length} · ✓ ${Z.score}</span>`);
+  const prog=done=>head(`<div class="prog"><i style="width:${(Z.i+(done?1:0))/Z.qs.length*100}%"></i></div>`,`<span class="meta">${Z.i+1}/${Z.qs.length} · ${f(Math.round(Z.score*100/Z.qs.length)/10)} điểm</span>`);
   if(Z.kind==='col'){
     if(!Z.cv)Z.cv={v:{},sel:q.col.order[0],main:q.col.order[0]};const cv=Z.cv,done=!!cv.mk;
     const head=`<div class="qcard sm" style="flex:none"><div class="qtag">${fr(Z.title)}</div><div class="qtext" style="font-size:22px;font-family:var(--f-ui)">${q.expr}</div></div>`;
     if(!done)return wrap(prog(false)+`<div class="main">${head}${vColBoard(q,cv)}</div><div class="foot"><p class="hint" style="text-align:center">Gõ từng chữ số. Ô nào sai sẽ đỏ lên ngay để con tính lại ô đó.</p>${padHtml()}</div>`);
-    const ttl=cv.ok?pick(['Chính xác!','Giỏi quá!','Tính rất chuẩn!']):'Đã sửa xong';
-    const ex=`<div class="colex ${cv.ok?'ok':'bad'}" role="status"><div class="fbh"><span class="fbi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">${cv.ok?'<path d="M5 12.5l4.5 4.5L19 7.5"/>':'<path d="M7 7l10 10M17 7L7 17"/>'}</svg></span><b>${ttl}</b><span class="owl" aria-hidden="true">${mascot({stage:Math.max(2,data.stage),wear:{}})}</span></div>${cv.ok?'<p>Con làm đúng hết ngay từ lần đầu.</p>':`<p>Con đã gõ sai ${cv.err} lần trong bài này. Kết quả đúng: <strong>${q.a}</strong>. Đọc lại cách tính bên dưới nhé.</p>`}<p>${q.e}</p></div>`;
-    return wrap(prog(true)+`<div class="main">${vColBoard(q,cv)}${ex}</div><div class="foot"><button class="btn" data-act="next" id="nextBtn">${nextLbl}</button></div>`);
+    const ttl=cv.ok?(cv.err?'Đúng rồi, con đã tự sửa!':pick(['Chính xác!','Giỏi quá!','Tính rất chuẩn!'])):'Cần xem lại cách tính';
+    const ex=`<div class="colex ${cv.ok?'ok':'bad'}" role="status"><div class="fbh"><span class="fbi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">${cv.ok?'<path d="M5 12.5l4.5 4.5L19 7.5"/>':'<path d="M7 7l10 10M17 7L7 17"/>'}</svg></span><b>${ttl}</b><span class="owl" aria-hidden="true">${mascot({stage:Math.max(2,data.stage),wear:{}})}</span></div>${cv.ok?(cv.err?`<p>Con gõ sai ${cv.err} lần nhưng đã tự sửa lại đúng, nên bài này vẫn được tính đúng.</p>`:'<p>Con làm đúng hết ngay từ lần đầu.</p>'):`<p>Có ${cv.nh} ô con chưa tự tính được nên app đã gợi ý số đúng. Kết quả đúng: <strong>${q.a}</strong>. Đọc lại cách tính bên dưới nhé.</p>`}<p>${q.e}</p></div>`;
+    return wrap(prog(true)+`<div class="main">${vColBoard(q,cv)}${ex}</div><div class="foot"><button class="btn" data-act="next" id="nextBtn">${nextLbl}<span class="kbd">Phím cách</span></button></div>`);
   }
   if(Z.kind==='fill'){
     const fv=Z.fv;
@@ -1401,7 +1405,7 @@ function vResult(){
   const toHoc=r.kind==='topic'||((r.kind==='fill'||r.kind==='col')&&r.arg);
   return `<div class="main" style="--gc:var(${r.c})"><section class="res"><div class="pet ${r.meal?'hop':''}">${mascot()}</div>
   ${r.kind==='blitz'?'':`<div class="bigst" aria-label="${r.st} sao">${'<i>★</i>'.repeat(r.st)}${'★'.repeat(3-r.st)}</div>`}
-  <h2>${msg}</h2><div class="sc">${r.correct}<small>/${r.total}</small></div>
+  <h2>${msg}</h2>${r.kind==='blitz'?`<div class="sc">${r.correct}<small> câu đúng</small></div>`:`<div class="sc">${f(Math.round(r.correct/r.total*100)/10)}<small>/10 điểm</small></div><p class="sub" style="font-size:14px">Đúng ${r.correct}/${r.total} câu · mỗi câu ${f(Math.round(1000/r.total)/100)} điểm</p>`}
   <div class="rewards"><span>+${r.correct+r.bonus} ★</span>${r.meal?`<span>+1 bữa cho ${esc(data.pet)}</span>`:''}${r.evolved?`<span>${esc(data.pet)} đã lớn: ${STAGE[data.stage]}!</span>`:''}${r.newStk.map(s=>`<span>Sticker mới: ${s[2]}</span>`).join('')}</div>
   ${r.timeout?'<p class="sub">Hết giờ, bài đã được nộp tự động.</p>':''}
   ${!r.meal&&r.kind!=='blitz'?`<p class="sub">Đúng từ 80% để cho ${esc(data.pet)} ăn 1 bữa nhé.</p>`:''}</section></div>
@@ -1475,7 +1479,7 @@ function colKey(k){
 }
 function finishCol(){
   const Z=S.quiz,q=Z.qs[Z.i],cv=Z.cv;cv.mk={};for(const c of q.col.cells)if(c.t==='i')cv.mk[c.id]=cv.hint&&cv.hint[c.id]?'hint':'ok';
-  cv.ok=!cv.err;Z.picked=0;if(cv.ok)Z.score++;else Z.wrong.push({q,p:`Gõ sai ${cv.err} lần`});
+  cv.nh=Object.keys(cv.hint||{}).length;cv.ok=!cv.nh;Z.picked=0;if(cv.ok)Z.score++;else Z.wrong.push({q,p:`App phải gợi ý ${cv.nh} ô`});
   Z.combo=cv.ok?(Z.combo||0)+1:0;setTimeout(()=>{if(S.quiz!==Z)return;render();fx(cv.ok,document.querySelector('.colex .fbi'),Z.combo)},350);
 }
 function gradeCol(q,cv){const mk={};let ok=true;for(const c of q.col.cells)if(c.t==='i'){mk[c.id]=cv.v[c.id]===c.v?'ok':'bad';if(mk[c.id]==='bad')ok=false}return {mk,ok}}
@@ -1639,7 +1643,8 @@ document.addEventListener('click',e=>{
   if(b.dataset.act==='close'&&e.target.closest('[data-stop]')&&!e.target.closest('.x'))return;
   if(b.disabled)return;onAct(b.dataset.act,b.dataset.arg,b);
 });
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.sheet){S.sheet=null;render();return}if(S.view==='quiz'&&S.quiz&&S.quiz.kind==='col'&&!S.sheet){if(/^[0-9]$/.test(e.key)){colKey(+e.key);e.preventDefault()}else if(e.key==='Backspace'){colKey('del');e.preventDefault()}else if(e.key==='ArrowRight'||e.key==='Tab'){colKey('skip');e.preventDefault()}}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.sheet){S.sheet=null;render();return}
+  if((e.code==='Space'||e.key===' '||e.key==='Enter')&&S.view==='quiz'&&!S.sheet&&!/^(INPUT|SELECT|TEXTAREA)$/.test((e.target&&e.target.tagName)||'')){const nb=document.getElementById('nextBtn');if(nb){e.preventDefault();nb.click();return}if(e.code==='Space'||e.key===' '){e.preventDefault();return}}if(S.view==='quiz'&&S.quiz&&S.quiz.kind==='col'&&!S.sheet){if(/^[0-9]$/.test(e.key)){colKey(+e.key);e.preventDefault()}else if(e.key==='Backspace'){colKey('del');e.preventDefault()}else if(e.key==='ArrowRight'||e.key==='Tab'){colKey('skip');e.preventDefault()}}});
 setInterval(()=>{
   const Z=S.quiz;if(S.view!=='quiz'||!Z||(Z.kind!=='exam'&&Z.kind!=='blitz'))return;
   Z.left--;const t=document.getElementById('tmr');
@@ -1647,6 +1652,12 @@ setInterval(()=>{
   if(Z.left<=0)finish();
 },1000);
 window.addEventListener('pagehide',()=>{const Z=S.quiz;if(S.view==='quiz'&&Z&&Z.kind==='exam'){Z.id=Z.id||Date.now();data.resume=clone(Z);save()}});
+/* Khoá phóng to, thu nhỏ khi học (chụm 2 ngón, chạm đúp, Ctrl + lăn chuột, Ctrl + / −) */
+['gesturestart','gesturechange','gestureend'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
+let lastTap=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lastTap<320&&!(e.target.closest&&e.target.closest('input,select,textarea')))e.preventDefault();lastTap=t},{passive:false});
+document.addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:false});
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&['+','=','-','0'].includes(e.key))e.preventDefault()});
 render();
 </script>
 
